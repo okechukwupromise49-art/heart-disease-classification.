@@ -211,23 +211,32 @@ st.markdown(
 # 3. Load the trained Random Forest model
 # ==================================================
 
-MODEL_PATH = Path(__file__).parent / "heart_disease_model.pkl"
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "heart_disease_model.pkl"
 
 
 @st.cache_resource
 def load_model():
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"Model file not found at: {MODEL_PATH}"
+        )
+
     return joblib.load(MODEL_PATH)
 
 
 try:
     model = load_model()
+
 except Exception as error:
-    st.error(
-        "Unable to load the trained model. "
-        "Check that heart_disease_model.pkl exists "
-        "in your GitHub repository."
-    )
-    st.caption(f"Technical details: {error}")
+    st.error("Unable to load the trained model.")
+
+    st.write("### Debugging information")
+    st.write(f"Expected model location: `{MODEL_PATH}`")
+    st.write(f"Model file exists: `{MODEL_PATH.exists()}`")
+    st.write(f"Error type: `{type(error).__name__}`")
+    st.code(str(error))
+
     st.stop()
 
 # ==================================================
